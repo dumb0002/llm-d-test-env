@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: vllm-inference-server-2
+  name: vllm-inference-server
   labels:
     app: food-review-inference-pool
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: food-review-inference-pool

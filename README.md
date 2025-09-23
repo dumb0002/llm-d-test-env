@@ -41,6 +41,25 @@ food-review-endpoint-picker-5b68696fff-fl9rp   1/1     Running   0          7m59
 inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          7m54s
 ```
 
+Create a vLLM deployment with zero replicas:
+
+```
+kubectl create -f  config/sim-vllm-deployment.yaml
+```
+
+Verify the deployment:
+
+```bash
+kubectl get deploy -l app=food-review-inference-pool
+```
+
+Expected output:
+```console
+kubectl get deploy -l app=food-review-inference-pool
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+vllm-inference-server     0/0     0            0           7d7h
+```
+
 ### 2. Set up Prometheus:
 
 Create the necessary ServiceAccount and RBAC resources:
