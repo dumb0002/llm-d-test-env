@@ -61,10 +61,10 @@ vllm-inference-server   0/0     0            0           11s
 
 ### 2. Set up Prometheus:
 
-First, create the necessary ServiceAccount and RBAC resources for the EPP:
+First, create the necessary ServiceAccount and RBAC resources for the EPP to scrape metrics:
 
 ```bash
-kubectl create -f /config/epp-metrics-rbac.yaml
+kubectl create -f config/epp-metrics-rbac.yaml
 ```
 
 Also, create the necessary ServiceAccount and RBAC resources for Prometheus:
@@ -107,8 +107,8 @@ Expected output:
 
 ```console
 NAME                                                   READY   STATUS    RESTARTS   AGE
-prometheus-kube-prometheus-operator-65858596f6-dgskd   1/1     Running   0          8h
-prometheus-prometheus-kube-prometheus-prometheus-0     2/2     Running   0          8h
+prometheus-kube-prometheus-operator-65858596f6-v2kdf   1/1     Running   0          71s
+prometheus-prometheus-kube-prometheus-prometheus-0     2/2     Running   0          68s
 ```
 
 Create a `Service` and `ServiceMonitor`to enable prometheus to scrape the EPP:
@@ -140,9 +140,9 @@ Expected output:
 
 ```console
 NAME                                              READY   STATUS    RESTARTS      AGE
-keda-admission-webhooks-7fc99cdd4d-mpfxv          1/1     Running   5             5d22h
-keda-operator-54ffcbbfd6-mdmlw                    1/1     Running   0             169m
-keda-operator-metrics-apiserver-c5b6f8b88-6tm84   1/1     Running   3             5d22h
+keda-admission-webhooks-7fc99cdd4d-qs8wz          1/1     Running   1 (46s ago)   54s
+keda-operator-54ffcbbfd6-z9wvm                    1/1     Running   1 (50s ago)   54s
+keda-operator-metrics-apiserver-c5b6f8b88-vpdl8   1/1     Running   1 (48s ago)   54s
 ```
 
 Create a `ScaledObject` to enable KEDA to scale vLLM deployment trigged by our customized `inference_pool_auto_scaling_enabled` prometheus metrics emitted by the EPP.
@@ -170,15 +170,15 @@ After few seconds you should expect similar output:
 {
   "choices": [
     {
-      "finish_reason": "length",
+      "finish_reason": "stop",
       "index": 0,
-      "text": "The rest is silence.  Testing@, #testing "
+      "text": "I "
     }
   ],
-  "created": 1757561957,
+  "created": 1758598068,
   "do_remote_decode": false,
   "do_remote_prefill": false,
-  "id": "chatcmpl-c89c45a4-80f2-42cc-9edd-4a4a8361c25c",
+  "id": "chatcmpl-259f2a99-e110-48f6-9342-f9449d388051",
   "model": "food-review",
   "object": "text_completion",
   "remote_block_ids": null,
@@ -186,9 +186,9 @@ After few seconds you should expect similar output:
   "remote_host": "",
   "remote_port": 0,
   "usage": {
-    "completion_tokens": 10,
+    "completion_tokens": 1,
     "prompt_tokens": 1,
-    "total_tokens": 11
+    "total_tokens": 2
   }
 }
 ```
@@ -204,26 +204,24 @@ Expected output:
 
 ```console
 NAME                                           READY   STATUS    RESTARTS   AGE
-food-review-endpoint-picker-5b68696fff-fl9rp   1/1     Running   0          2m23s
-inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          2m18s
-vllm-test-8f75bc95b-nd7jx                      1/1     Running   0          14s
+food-review-endpoint-picker-5cc66b5dfc-djfzv   1/1     Running   0          26m
+inference-gateway-istio-75d594787f-n496l       1/1     Running   0          26m
+vllm-inference-server-8f75bc95b-plfpl          1/1     Running   0          57s
 ```
 
 
 KEDA scale up the vLLM deployment to handle the request. You can check the logs from the KEDA operator pod. For example:
 
 ```bash
-kubectl -n keda logs keda-operator-54ffcbbfd6-mdmlw -f
+kubectl -n keda logs keda-operator-54ffcbbfd6-z9wvm -f
 ```
 
 
 Expected output (snapshot of the relevant parts of the logs):
 
 ```console
-2025-09-22T21:40:40Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
-2025-09-22T21:40:41Z	INFO	cert-rotation	CA certs are injected to webhooks
-2025-09-22T21:40:41Z	INFO	grpc_server	Starting Metrics Service gRPC Server	{"address": ":9666"}
-2025-09-22T21:43:10Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
+2025-09-23T03:26:43Z	INFO	Detected resource targeted for scaling	{"controller": "scaledobject", "controllerGroup": "keda.sh", "controllerKind": "ScaledObject", "ScaledObject": {"name":"epp-scaledobject","namespace":"default"}, "namespace": "default", "name": "epp-scaledobject", "reconcileID": "dcc23d3b-9711-4679-998e-11e4e9fcb833", "resource": "apps/v1.Deployment", "name": "vllm-inference-server"}
+2025-09-23T03:27:43Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
 ```
 
 
