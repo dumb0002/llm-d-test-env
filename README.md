@@ -45,37 +45,37 @@ inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          7m54
 
 Create the necessary ServiceAccount and RBAC resources:
 ```bash
-    kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/rbac.yaml
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/rbac.yaml
 ```
 
 Patch the metrics reader ClusterRoleBinding to reference the new ServiceAccount:
 ```bash
-   kubectl patch clusterrolebinding inference-gateway-sa-metrics-reader-role-binding \
-     --type='json' \
-     -p='[{"op": "replace", "path": "/subjects/0/namespace", "value": "monitoring"}]'
+kubectl patch clusterrolebinding inference-gateway-sa-metrics-reader-role-binding \
+  --type='json' \
+  -p='[{"op": "replace", "path": "/subjects/0/namespace", "value": "monitoring"}]'
 ```
 
 Add the prometheus-community helm repository:
 
  ```bash
-    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+ helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
  ```
 
 Deploy prometheus:
 ```bash
-  helm install --namespace monitoring --create-namespace -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/values.yaml prometheus prometheus-community/kube-prometheus-stack \
-    --set kubeStateMetrics.enabled=false \
-    --set nodeExporter.enabled=false \
-    --set grafana.enabled=false \
-    --set alertmanager.enabled=false \
-    --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
-    --version 61.7.0
+helm install --namespace monitoring --create-namespace -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/values.yaml prometheus prometheus-community/kube-prometheus-stack \
+  --set kubeStateMetrics.enabled=false \
+  --set nodeExporter.enabled=false \
+  --set grafana.enabled=false \
+  --set alertmanager.enabled=false \
+  --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+  --version 61.7.0
 ```
 
 Verify the Installation:
 
 ```bash
-   kubectl -n monitoring get pods
+kubectl -n monitoring get pods
 ```
 
 Expected output:
@@ -91,8 +91,8 @@ prometheus-prometheus-kube-prometheus-prometheus-0     2/2     Running   0      
 
 Add the KEDA Helm Repository:
 ```bash
-   helm repo add kedacore https://kedacore.github.io/charts  
-   helm repo update
+helm repo add kedacore https://kedacore.github.io/charts  
+helm repo update
 ```
 
 Deploy KEDA:
@@ -102,7 +102,7 @@ helm install keda kedacore/keda --namespace keda --create-namespace
 
 Verify the Installation:
 ```bash
-   kubectl -n keda get pods
+kubectl -n keda get pods
 ```
 
 Expected output:
