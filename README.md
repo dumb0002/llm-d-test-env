@@ -19,12 +19,12 @@ Also, these scripts were modified to not deploy any simulated vLLM pod. Hence, a
 
 ## Deploy Test Enviroment
 
-### 1. Deploy the test enviroment:
+### 1. Deploy LLM-D:
 
 ```bash
 export IMAGE_REGISTRY=quay.io/braulio/llm-d-epp
 export EPP_IMAGE=epp
-export EPP_TAG=v1
+export EPP_TAG=v2
 scripts/kind-dev-env.sh
 ```
 
@@ -221,7 +221,7 @@ Expected output (snapshot of the relevant parts of the logs):
 ```
 
 
-**Note**: KEDA will scale up any existing vLLM deployment. But, you must ensure that your `deployment.yaml` has the following `name` and `label`: 
+**Note**: KEDA will scale up any existing vLLM deployment. But in this test environment, you must ensure that your `deployment.yaml` has the following `name` and `label`: 
 
 ```console
 metadata:
