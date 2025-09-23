@@ -86,6 +86,12 @@ prometheus-kube-prometheus-operator-65858596f6-dgskd   1/1     Running   0      
 prometheus-prometheus-kube-prometheus-prometheus-0     2/2     Running   0          8h
 ```
 
+Create a `Service` and `ServiceMonitor`to enable prometheus to scrape the EPP:
+
+```bash
+kubectl apply -f config/prometheus/epp-svc.yaml
+kubectl apply -f config/prometheus/epp-svcmonitor.yaml
+```
 
 ### 3. Set up KEDA:
 
@@ -114,6 +120,11 @@ keda-operator-54ffcbbfd6-mdmlw                    1/1     Running   0           
 keda-operator-metrics-apiserver-c5b6f8b88-6tm84   1/1     Running   3             5d22h
 ```
 
+Create a `ScaledObject` to enable KEDA to scale vLLM deployment trigged by the `inference_pool_auto_scaling_enabled` prometheus metrics emitted by the EPP.
+
+```bash 
+kubectl apply -f config/keda/keda-epp-scaledobject.yaml  
+```
 
 <!-- 
 Forward the inference gateway service port to your local machine:

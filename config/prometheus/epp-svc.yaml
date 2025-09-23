@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: food-review-endpoint-picker
+  name: epp-metrics
+spec:
+  ports:
+  - name: metrics
+    port: 9080
+    targetPort: metrics
+  selector:
+    app: food-review-endpoint-picker
