@@ -61,7 +61,13 @@ vllm-inference-server   0/0     0            0           11s
 
 ### 2. Set up Prometheus:
 
-Create the necessary ServiceAccount and RBAC resources:
+First, create the necessary ServiceAccount and RBAC resources for the EPP:
+
+```bash
+kubectl create -f /config/epp-metrics-rbac.yaml
+```
+
+Also, create the necessary ServiceAccount and RBAC resources for Prometheus:
 ```bash
 kubectl create ns monitoring
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/rbac.yaml
