@@ -1,7 +1,7 @@
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
-   name: http-epp-scaledobject
+   name: epp-scaledobject
 spec:
    scaleTargetRef:
      name: vllm-inference-server

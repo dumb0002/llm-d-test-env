@@ -198,17 +198,14 @@ kubectl -n keda logs keda-operator-54ffcbbfd6-mdmlw -f
 Expected output (snapshot of the relevant parts of the logs):
 
 ```console
-2025-09-22T21:40:40Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "http-epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
+2025-09-22T21:40:40Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
 2025-09-22T21:40:41Z	INFO	cert-rotation	CA certs are injected to webhooks
 2025-09-22T21:40:41Z	INFO	grpc_server	Starting Metrics Service gRPC Server	{"address": ":9666"}
-2025-09-22T21:43:10Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "http-epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
+2025-09-22T21:43:10Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
 ```
 
 
-**Note**: the EPP supports the following scenarios:
-
-- <ins> vLLM deployment does not exist in the cluster</ins>: the EPP will create a new vLLM deployment using a default `deployment.yaml`
-- <ins> vLLM deployment already exists in the cluster with zero replicas</ins>: the EPP will scale up the existing deployment replicas to one. Please, you must ensure that your `deployment.yaml` has the following `name` and `label`: 
+**Note**: KEDA will scale up any existing vLLM deployment. But, you must ensure that your `deployment.yaml` has the following `name` and `label`: 
 
 ```console
 metadata:
@@ -216,4 +213,3 @@ metadata:
   labels:
     app: food-review-inference-pool
 ```
- -->
