@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 130
       containers:
       - name: epp
-        image: quay.io/braulio/llm-d-epp:v2
+        image: quay.io/braulio/llm-d-epp/epp:v2
         imagePullPolicy: IfNotPresent
         args:
         - --pool-name
