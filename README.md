@@ -13,7 +13,7 @@
 
 The deployment script in this repo is a modification of the scripts to deploy llm-d in a kind environment from the inference scheduler repo [here](https://github.com/llm-d/llm-d-inference-scheduler/tree/main).
 
-These scripts were modified to deploy a customized EPP image that intercepts the request before it reaches the EPP scheduler layer and generates a customized prometheus metrics (`inference_pool_auto_scaling_enabled`) that is consumed by KEDA to scale from zero an vLLM deployment attached to an inferencePool. The customized EPP source code is found in this repo: https://github.com/dumb0002/gateway-api-inference-extension/tree/mvp-phase2-v2.
+These scripts were modified to deploy a customized EPP image that intercepts the request before it reaches the EPP scheduler layer and generates a customized prometheus metrics (`inference_pool_auto_scaling_enabled`) that is consumed by KEDA to scale from zero a vLLM deployment attached to an inferencePool. The customized EPP source code is found in this repo: https://github.com/dumb0002/gateway-api-inference-extension/tree/mvp-phase2-v2.
 
 Also, these scripts were modified to not deploy any simulated vLLM pod. Hence, any new deployment have an empty inferencePool. Furthermore, we updated EPP `config` to use a default scheduler profile from the upstream GIE.  
 
