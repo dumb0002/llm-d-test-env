@@ -1,0 +1,16 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+   name: http-epp-scaledobject
+spec:
+   scaleTargetRef:
+     name: vllm-inference-server
+   minReplicaCount: 0
+   maxReplicaCount: 1
+   triggers:
+      - type: prometheus
+        metadata:
+           serverAddress: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+           metricName: inference_pool_auto_scaling_enabled
+           threshold: '1'
+           query: inference_pool_auto_scaling_enabled
