@@ -41,10 +41,82 @@ food-review-endpoint-picker-5b68696fff-fl9rp   1/1     Running   0          7m59
 inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          7m54s
 ```
 
-### 2. Port Forwarding:
+### 2. Set up Prometheus:
 
+Create the necessary ServiceAccount and RBAC resources:
+```bash
+    kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/rbac.yaml
+```
+
+Patch the metrics reader ClusterRoleBinding to reference the new ServiceAccount:
+```bash
+   kubectl patch clusterrolebinding inference-gateway-sa-metrics-reader-role-binding \
+     --type='json' \
+     -p='[{"op": "replace", "path": "/subjects/0/namespace", "value": "monitoring"}]'
+```
+
+Add the prometheus-community helm repository:
+
+ ```bash
+    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+ ```
+
+Deploy prometheus:
+```bash
+  helm install --namespace monitoring --create-namespace -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/values.yaml prometheus prometheus-community/kube-prometheus-stack \
+    --set kubeStateMetrics.enabled=false \
+    --set nodeExporter.enabled=false \
+    --set grafana.enabled=false \
+    --set alertmanager.enabled=false \
+    --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+    --version 61.7.0
+```
+
+Verify the Installation:
+
+```bash
+   kubectl -n monitoring get pods
+```
+
+Expected output:
+
+```console
+NAME                                                   READY   STATUS    RESTARTS   AGE
+prometheus-kube-prometheus-operator-65858596f6-dgskd   1/1     Running   0          8h
+prometheus-prometheus-kube-prometheus-prometheus-0     2/2     Running   0          8h
+```
+
+
+### 3. Set up KEDA:
+
+Add the KEDA Helm Repository:
+```bash
+   helm repo add kedacore https://kedacore.github.io/charts  
+   helm repo update
+```
+
+Deploy KEDA:
+```bash
+helm install keda kedacore/keda --namespace keda --create-namespace
+```
+
+Verify the Installation:
+```bash
+   kubectl -n keda get pods
+```
+
+Expected output:
+
+```console
+NAME                                              READY   STATUS    RESTARTS      AGE
+keda-admission-webhooks-7fc99cdd4d-mpfxv          1/1     Running   5             5d22h
+keda-operator-54ffcbbfd6-mdmlw                    1/1     Running   0             169m
+keda-operator-metrics-apiserver-c5b6f8b88-6tm84   1/1     Running   3             5d22h
+```
+
+
+<!-- 
 Forward the inference gateway service port to your local machine:
-
 ```bash
 kubectl -n default port-forward service/inference-gateway-istio 8080:80
 ```
@@ -132,4 +204,4 @@ metadata:
   labels:
     app: food-review-inference-pool
 ```
-
+ -->
