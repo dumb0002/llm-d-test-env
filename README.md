@@ -37,8 +37,8 @@ Expected output:
 
 ```console
 NAME                                           READY   STATUS    RESTARTS   AGE
-food-review-endpoint-picker-5b68696fff-fl9rp   1/1     Running   0          7m59s
-inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          7m54s
+food-review-endpoint-picker-5cc66b5dfc-djfzv   1/1     Running   0          19s
+inference-gateway-istio-75d594787f-n496l       1/1     Running   0          15s
 ```
 
 Create a vLLM deployment with zero replicas:
@@ -55,15 +55,15 @@ kubectl get deploy -l app=food-review-inference-pool
 
 Expected output:
 ```console
-kubectl get deploy -l app=food-review-inference-pool
-NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
-vllm-inference-server     0/0     0            0           7d7h
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+vllm-inference-server   0/0     0            0           11s
 ```
 
 ### 2. Set up Prometheus:
 
 Create the necessary ServiceAccount and RBAC resources:
 ```bash
+kubectl create ns monitoring
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/rbac.yaml
 ```
 
@@ -82,7 +82,7 @@ Add the prometheus-community helm repository:
 
 Deploy prometheus:
 ```bash
-helm install --namespace monitoring --create-namespace -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/values.yaml prometheus prometheus-community/kube-prometheus-stack \
+helm install --namespace monitoring -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/raw/main/config/observability/prometheus/values.yaml prometheus prometheus-community/kube-prometheus-stack \
   --set kubeStateMetrics.enabled=false \
   --set nodeExporter.enabled=false \
   --set grafana.enabled=false \
