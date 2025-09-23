@@ -120,21 +120,20 @@ keda-operator-54ffcbbfd6-mdmlw                    1/1     Running   0           
 keda-operator-metrics-apiserver-c5b6f8b88-6tm84   1/1     Running   3             5d22h
 ```
 
-Create a `ScaledObject` to enable KEDA to scale vLLM deployment trigged by the `inference_pool_auto_scaling_enabled` prometheus metrics emitted by the EPP.
+Create a `ScaledObject` to enable KEDA to scale vLLM deployment trigged by our customized `inference_pool_auto_scaling_enabled` prometheus metrics emitted by the EPP.
 
 ```bash 
 kubectl apply -f config/keda/keda-epp-scaledobject.yaml  
 ```
 
-<!-- 
-Forward the inference gateway service port to your local machine:
+### 4. Send a Inference request inference gateway:
+
+First, forward the inference gateway service port to your local machine:
 ```bash
 kubectl -n default port-forward service/inference-gateway-istio 8080:80
 ```
 
-### 3. Send a Inference request inference gateway:
-
-You can now make requests matching the IP:port of one of the access mode above:
+Then, you can now make requests matching the IP:port of one of the access mode above:
 
 ```bash
 curl -s -w '\n' http://localhost:8080/v1/completions -H 'Content-Type: application/json' -d '{"model":"food-review","prompt":"hi","max_tokens":10,"temperature":0}' | jq
@@ -186,23 +185,25 @@ inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          2m18
 vllm-test-8f75bc95b-nd7jx                      1/1     Running   0          14s
 ```
 
-You can check the logs of the EPP. For example:
+
+KEDA creates scale up the vLLM deployment to handle the request.
+
+You can check the logs from the KEDA operator pod. For example:
 
 ```bash
-kubectl logs food-review-endpoint-picker-5b68696fff-fl9rp -f
+kubectl -n keda logs keda-operator-54ffcbbfd6-mdmlw -f
 ```
 
-The EPP creates a vLLM engine pod to handle this request. Expected output (snapshot of the relevant parts of the logs):
+
+Expected output (snapshot of the relevant parts of the logs):
 
 ```console
-{"level":"Level(-3)","ts":"2025-09-11T03:39:11Z","caller":"requestcontrol/vllm_engine.go:57","msg":"Deployment is NOT READY","x-request-id":"7e6ff91a-83e4-4ae8-8550-30bbb78052d6","objectiveKey":"","incomingModelName":"food-review","targetModelName":"food-review","priority":0}
-{"level":"Level(-3)","ts":"2025-09-11T03:39:11Z","caller":"controller/pod_reconciler.go:50","msg":"Pod being reconciled","controller":"pod","controllerGroup":"","controllerKind":"Pod","Pod":{"name":"vllm-test-8f75bc95b-nd7jx","namespace":"default"},"namespace":"default","name":"vllm-test-8f75bc95b-nd7jx","reconcileID":"370adbef-1163-4c90-bd32-1de716b9c1a1"}
-
-......
-
-{"level":"Level(-3)","ts":"2025-09-11T03:39:17Z","caller":"requestcontrol/vllm_engine.go:54","msg":"Deployment is READY","x-request-id":"7e6ff91a-83e4-4ae8-8550-30bbb78052d6","objectiveKey":"","incomingModelName":"food-review","targetModelName":"food-review","priority":0}
-{"level":"Level(-4)","ts":"2025-09-11T03:39:17Z","caller":"scheduling/scheduler.go:60","msg":"Running profile handler, Pick profiles","x-request-id":"7e6ff91a-83e4-4ae8-8550-30bbb78052d6","objectiveKey":"","incomingModelName":"food-review","targetModelName":"food-review","priority":0,"requestId":"7e6ff91a-83e4-4ae8-8550-30bbb78052d6","targetModel":"food-review","plugin":"single-profile-handler/single-profile-handler"}
+2025-09-22T21:40:40Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "http-epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
+2025-09-22T21:40:41Z	INFO	cert-rotation	CA certs are injected to webhooks
+2025-09-22T21:40:41Z	INFO	grpc_server	Starting Metrics Service gRPC Server	{"address": ":9666"}
+2025-09-22T21:43:10Z	INFO	scaleexecutor	Successfully updated ScaleTarget	{"scaledobject.Name": "http-epp-scaledobject", "scaledObject.Namespace": "default", "scaleTarget.Name": "vllm-inference-server", "Original Replicas Count": 0, "New Replicas Count": 1}
 ```
+
 
 **Note**: the EPP supports the following scenarios:
 
