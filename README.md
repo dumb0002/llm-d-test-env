@@ -168,7 +168,7 @@ After few seconds you should expect similar output:
 }
 ```
 
-### 4. List all the pods in the `default` namespace:
+### 5. List all the pods in the `default` namespace:
 
 Now you should see a vLLM engine pod running:
 
@@ -178,7 +178,6 @@ kubectl -n default get pods
 Expected output:
 
 ```console
-k get pods
 NAME                                           READY   STATUS    RESTARTS   AGE
 food-review-endpoint-picker-5b68696fff-fl9rp   1/1     Running   0          2m23s
 inference-gateway-istio-75d594787f-8nv64       1/1     Running   0          2m18s
@@ -186,9 +185,7 @@ vllm-test-8f75bc95b-nd7jx                      1/1     Running   0          14s
 ```
 
 
-KEDA creates scale up the vLLM deployment to handle the request.
-
-You can check the logs from the KEDA operator pod. For example:
+KEDA scale up the vLLM deployment to handle the request. You can check the logs from the KEDA operator pod. For example:
 
 ```bash
 kubectl -n keda logs keda-operator-54ffcbbfd6-mdmlw -f
